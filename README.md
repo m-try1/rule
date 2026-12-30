@@ -2,12 +2,8 @@
 
 个人分流规则。**`Surge/*.list` 是唯一源，`Clash/*.yaml` 由 `build.py` 生成，不要手改。**
 
-## 消费方
-
-| 源 | 引用位置 |
-| --- | --- |
-| `Surge/*.list` | `internetconfig/Surge/Surge.conf:84-89`（RULE-SET）、`Loon/Loon-YToo.conf:90-95` |
-| `Clash/*.yaml` | `internetconfig/Clash/Clash-ytoo.yaml:258-280`、`Clash-prpr.yaml:264-286`（经 `ghfast.top`） |
+Surge 和 Loon 直接加载 `Surge/*.list`，Clash（Mihomo）加载 `Clash/*.yaml`，都按 raw 地址引用，
+所以**文件不要改名或移动**，否则客户端会静默丢掉整份规则。
 
 策略：`PersonalProxy`→Proxy，`PersonalDirect`→DIRECT，`PersonalReject`→REJECT，`Emby`→Emby。
 
@@ -21,50 +17,25 @@
 git commit -am "..." && git push
 ```
 
-push 后 Actions 自动跑 `build.py`，有差异就提交 `chore: regenerate Clash rules from Surge [skip ci]`。
+忘了跑也没关系：push 到 main 后 Actions 会跑单元测试和 `build.py`，有差异就自动提交回 main，
+所以下次改之前先 `git pull`。
 
-## 验证 CI
-
-```bash
-gh run list --limit 3
-gh run view <id> --log | grep -E "wrote|nothing to commit|files changed"
-gh workflow run build.yml          # 手动触发
-git log --oneline origin/main -3
-```
-
-`nothing to commit` 是正常结果。要测回写路径：故意推一个过期 `Clash/*.yaml` 再 `gh workflow run build.yml`，确认 bot 提交把它修正。
+`extended-matching` / `pre-matching` 是 Surge 独有，转换时丢弃；`no-resolve` 保留；注释原样带过。
+未知的规则类型或选项直接 exit 2，不静默丢规则。支持的类型见 `build.py` 的 `CLASH_TYPES`。
 
 ## 验证 Surge 生效
 
-改完源文件 ≠ Surge 里生效，必须刷外部资源：
+客户端到更新周期才会重新拉规则集，改完想立刻生效必须手动刷新：
 
 ```bash
-surge-cli external-resource update all          # 4 个规则集应为 [ruleset, remote, ready]
-surge-cli rule match <domain>                   # 看命中的是哪个规则集
-surge-cli rule temp list                        # 临时规则优先于 profile 规则
-surge-cli dump rule-usage
+surge-cli external-resource update all   # 规则集应为 ready
+surge-cli rule match <domain>            # 看命中的是哪个规则集
+surge-cli rule temp list                 # 临时规则优先于 profile 规则
 ```
 
-- `external-resource update all` 里 `07a9ebd8d98ea2e2b54084580679a168`（YToo 订阅）长期 400，与本仓库无关。
-- 证明新文件已加载：拿一条改变了匹配宽度的规则做子域探针（旧规则不命中子域、新规则命中）。
-
-## 转换规则
-
-| Surge | Clash |
-| --- | --- |
-| `DOMAIN,x,extended-matching` | `- DOMAIN,x` |
-| `DOMAIN-SUFFIX,x,extended-matching` | `- DOMAIN-SUFFIX,x` |
-| `IP-CIDR,x,no-resolve` | `- IP-CIDR,x,no-resolve` |
-
-`extended-matching` / `pre-matching` 是 Surge 独有，丢弃；`no-resolve` 保留。注释与被注释的规则原样带过。
-未知规则类型或选项直接 exit 2，不静默丢规则。支持类型见 `build.py:20` 的 `CLASH_TYPES`。
-
-## build.py
-
-Python 3 标准库，173 行，exit `0` 成功 / `1` 过期或无源文件 / `2` 无法转换。
-不用 subconverter 是因为它丢注释，而中文分节注释是可读性的一部分。
+拿一条改变了匹配宽度的规则做子域探针（旧规则不命中子域、新规则命中），才能证明加载的是新文件。
 
 ## 更多
 
-- [`docs/rule-notes.md`](docs/rule-notes.md) —— 实测定论
-- [`docs/gotchas.md`](docs/gotchas.md) —— 踩过的坑
+- [`docs/rule-notes.md`](docs/rule-notes.md)：实测定论
+- [`docs/gotchas.md`](docs/gotchas.md)：踩过的坑

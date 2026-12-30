@@ -15,22 +15,15 @@ surge-cli rule match x.neo.iflya321.com      → 落到 FINAL
 ## 查 Surge 实际在用的 DoH 端点
 
 `surge-cli dump dns` 每条缓存记录的 `From:` 字段就是该域名**本次实际走的上游**。
+2026-10-23 实测：阿里 DoH 走的是 `<账号专属>.alidns.com`，不是 `dns.alidns.com`。
 
-2026-10-23 全量分布（179 条）：`h3://613151-vkwgbxz3j9sqc1y4.alidns.com/dns-query` 84 条、
-`https://doh.pub/dns-query` 83 条。即阿里 DoH 端点是 `613151-vkwgbxz3j9sqc1y4.alidns.com`，
-不是 `dns.alidns.com`（与 `Surge.conf:46` 的 `encrypted-dns-server` 一致）。
-
-命令细节：子命令写作 `dump dns`，`dns dump` 报 `Unknown command`。
+命令写作 `dump dns`，`dns dump` 报 `Unknown command`。
 DoH 连接本身不进 `dump request` 历史，查 DoH 走没走代理只能靠 `From:` 和 `rule match`。
 
 ## 为什么 DNS 兜底写 `alidns.com`
 
-| 域名 | 是 `dns.alidns.com` 子域 | 是 `alidns.com` 子域 |
-| --- | --- | --- |
-| `613151-vkwgbxz3j9sqc1y4.alidns.com` | ❌ | ✅ |
-
-原来写 `DOMAIN,dns.alidns.com`，罩不住实际端点。`PersonalDirect.list:18` 改成
-`DOMAIN-SUFFIX,alidns.com` 后实测命中。
+`DOMAIN,dns.alidns.com` 罩不住账号专属端点（它是 `alidns.com` 的另一个子域），
+改成 `DOMAIN-SUFFIX,alidns.com` 后实测命中。
 
 **这两条（`alidns.com`、`doh.pub`）为什么保留**：`ChinaNoMedia_All.list` 已覆盖它们，
 当下不靠个人规则也是 DIRECT。保留理由是用户要求兜底防上游变动——外部规则集哪天删了，
@@ -51,8 +44,9 @@ DoH 连接本身不进 `dump request` 历史，查 DoH 走没走代理只能靠 
 （同期 `blackmatrix7/Direct.list` 140 次）。`PersonalDirect` 装的是家居设备、内网域名、
 DNS 上游这类低频目标，命中数低是正常的。别据此删规则。
 
-## 未验证
+## Mihomo 加载实测（2026-12-31，v1.19.33）
 
-- **没有真实 Clash / mihomo 内核加载测试**（本机未装）。只验证到：`ruby -ryaml` 可解析、
-  `payload` 是字符串数组、结构与 blackmatrix7 的 classical 规则集同构、逐条语义与 Surge 源一致。
-- Loon 只确认了 `Loon/Loon-YToo.conf:90-95` 的引用路径与格式，没做客户端加载实测。
+- 四份 `Clash/*.yaml` 加载正常，条数与 Surge 源一致。
+- Mihomo 也能**直接**加载 `Surge/*.list`（`behavior: classical` + `format: text`），
+  `extended-matching` 会被忽略。168 个探测目标的命中结果与 yaml 逐条相同。
+- Loon 没做客户端加载实测。
