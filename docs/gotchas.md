@@ -28,7 +28,7 @@ profile 从 raw.githubusercontent 拉规则集，`update-interval` 到期才重�
 
 ## 忽略临时规则抢占 profile 规则
 
-`relay.zedra.dev` 加进 `PersonalDirect.list:61` 后，`rule match` 命中的其实是用户自建的临时规则
+`relay.zedra.dev` 加进 `PersonalDirect.list` 后，`rule match` 命中的其实是用户自建的临时规则
 `DOMAIN-SUFFIX,zedra.dev,DIRECT`——更宽、优先级更高。临时规则只在内存里，
 `dump rule` 和 profile 文件都看不到。
 
@@ -43,12 +43,6 @@ profile 从 raw.githubusercontent 拉规则集，`update-interval` 到期才重�
 必须故意推一个过期 `Clash/*.yaml`，`gh workflow run build.yml` 触发，确认 bot 提交真的产生。
 验证完整理：`git diff --quiet <改动前 sha> HEAD` 为零。同时确认没触发第二次运行（防自激循环，
 `paths` 过滤 + `[skip ci]` 双重保险有效）。
-
-## 在没核对的机器上下判断
-
-汇报里写过「NUC 侧的 Clash 配置我没法核对是否还有别的引用点」——
-`~/projects/internetconfig/Clash/` 只在 Mac 上存在，NUC 侧根本没有这个目录。
-那句话暗示了一件不存在的事。查不到就不写，或明确写「未核对」，别给听起来合理的猜测。
 
 ## 源文件缺结尾换行
 
