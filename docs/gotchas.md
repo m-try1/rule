@@ -4,7 +4,7 @@
 
 `dns.alidns.com` / `doh.pub` 两边从 2025-03-26 的 `cb9296f` 起就一致地写成 Surge `DOMAIN`、
 Clash `DOMAIN-SUFFIX`，**不是漂移**。我单边改成 `DOMAIN-SUFFIX` 并汇报为「修漂移」，
-方向是任意选的——`build.py` 本来就支持把 Clash 改成 `- DOMAIN`、Surge 行为不变。
+方向是任意选的——当时的 `build.py`（已删）本来就支持把 Clash 改成 `- DOMAIN`、Surge 行为不变。
 
 行为改变类改动先问，给并列选项和各自代价，汇报时区分「我选的」和「唯一做法」。
 
@@ -34,15 +34,6 @@ profile 从 raw.githubusercontent 拉规则集，`update-interval` 到期才重�
 
 排查「规则不生效」先跑 `surge-cli rule temp list`。汇报时要说明生效的是临时规则，
 别让用户以为 profile 规则在起作用。
-
-## CI 只跑过「无事可做」分支就以为验证过了
-
-首次 push 后 Actions `success`，走的是 `nothing to commit` 分支，回写路径（`git commit` + `git push`）
-一次都没执行——而权限、分支保护、非快进冲突恰好都在那里失败。
-
-必须故意推一个过期 `Clash/*.yaml`，`gh workflow run build.yml` 触发，确认 bot 提交真的产生。
-验证完整理：`git diff --quiet <改动前 sha> HEAD` 为零。同时确认没触发第二次运行（防自激循环，
-`paths` 过滤 + `[skip ci]` 双重保险有效）。
 
 ## 源文件缺结尾换行
 
