@@ -1,27 +1,19 @@
 # rule
 
-个人分流规则。**`Surge/*.list` 是唯一源，`Clash/*.yaml` 由 `build.py` 生成，不要手改。**
+个人分流规则，只有 `Surge/*.list` 四份。
 
-Surge 和 Loon 直接加载 `Surge/*.list`，Clash（Mihomo）加载 `Clash/*.yaml`，都按 raw 地址引用，
+Surge、Loon 和 Clash（Mihomo，`format: text`）都直接按 raw 地址加载这四份文件，
 所以**文件不要改名或移动**，否则客户端会静默丢掉整份规则。
 
 策略：`PersonalProxy`→Proxy，`PersonalDirect`→DIRECT，`PersonalReject`→REJECT，`Emby`→Emby。
 
 ## 改规则
 
-只改 `Surge/<名字>.list`，然后：
+改 `Surge/<名字>.list`，提交并 push 到 main 就行，没有生成步骤。
 
-```bash
-./build.py           # 重新生成 Clash/*.yaml
-./build.py --check   # 校验是否过期，过期 exit 1
-git commit -am "..." && git push
-```
-
-忘了跑也没关系：push 到 main 后 Actions 会跑单元测试和 `build.py`，有差异就自动提交回 main，
-所以下次改之前先 `git pull`。
-
-`extended-matching` / `pre-matching` 是 Surge 独有，转换时丢弃；`no-resolve` 保留；注释原样带过。
-未知的规则类型或选项直接 exit 2，不静默丢规则。支持的类型见 `build.py` 的 `CLASH_TYPES`。
+- 三端读同一份，所以只用 Surge 和 Mihomo 都认识的类型：`DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD`、`IP-CIDR` 等。
+  Mihomo 遇到不认识的行只记日志、跳过，不会报错。
+- `extended-matching` / `pre-matching` 是 Surge 独有，Mihomo 会忽略；`no-resolve` 三端都认。
 
 ## 验证 Surge 生效
 

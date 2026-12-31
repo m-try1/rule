@@ -46,7 +46,6 @@ DNS 上游这类低频目标，命中数低是正常的。别据此删规则。
 
 ## Mihomo 加载实测（2026-12-31，v1.19.33）
 
-- 四份 `Clash/*.yaml` 加载正常，条数与 Surge 源一致。
-- Mihomo 也能**直接**加载 `Surge/*.list`（`behavior: classical` + `format: text`），
-  `extended-matching` 会被忽略。168 个探测目标的命中结果与 yaml 逐条相同。
+- 直接加载 `Surge/*.list`（`behavior: classical` + `format: text`）正常，条数与源文件一致，
+  `extended-matching` 会被忽略。168 个探测目标的命中结果与以前生成的 yaml 逐条相同，所以 yaml 已删。
 - Loon 没做客户端加载实测。
